@@ -106,3 +106,24 @@ class HarnessTest(unittest.TestCase):
         (self.repo / "new").touch()
         git("add", ".")
         gate("--refresh", False)
+
+    def test_removed_module(self):
+        self.invoke("harness.py", self.repo)
+        script = self.repo / ".harness/index.py"
+        module = self.repo / "service"
+        module.mkdir()
+        (module / "go.mod").touch()
+        def stage():
+            subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        stage()
+        self.invoke(script)
+        stage()
+        (module / "go.mod").unlink()
+        stage()
+        self.invoke(script, "--check", ok=False)
+        self.invoke(script)
+        stage()
+        self.invoke(script, "--check")
+        folder = self.repo / ".harness/index"
+        self.assertNotIn("service", (folder / "modules.json").read_text())
+        self.assertFalse(any("service/go.mod" in f.read_text() for f in folder.glob("module-*.json")))
