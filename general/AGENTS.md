@@ -6,4 +6,9 @@ Define acceptance checks before editing. Load .harness/engineering.md for design
 
 Before context compression or handoff, replace stale state with the current goal, constraints, source paths, verification and next action. Keep it concise. Never append transcripts. Run python .harness/check.py before handoff.
 
-For unfamiliar paths run python .harness/index.py and open the printed modules.json, then only the relevant module index. Check git status for untracked files.
+Open .harness/index/modules.json and only the relevant module list if available. Check status for untracked files.
+
+Mandatory before completion, including after a rename or deletion:
+1. Reconcile STATE.md with the actual diff and test results. Replace superseded claims. Keep only present facts, blockers and next action. No logs, timelines or session files.
+2. Run python .harness/check.py. Review and stage only authorized task files including state. Never stage unrelated edits.
+3. Run python .harness/index.py then python .harness/index.py --check. Include .harness/index in the same change. If staging is unavailable or unrelated changes block verification, report incomplete handoff. Never discard edits or claim success.
