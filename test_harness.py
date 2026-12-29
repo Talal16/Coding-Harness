@@ -51,10 +51,18 @@ class HarnessTest(unittest.TestCase):
         self.invoke(index)
         self.invoke(index, "--check")
         import json
-        folder = self.repo / ".git/harness-index"
+        folder = self.repo / ".harness/index"
         groups = json.loads((folder / "modules.json").read_text())
         self.assertEqual(groups["apps/api"]["count"], 2)
         self.assertIn("apps/api/Order.java", json.loads((folder / groups["apps/api"]["index"]).read_text()))
         (module / "new").touch()
         subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
         self.invoke(index, "--check", ok=False)
+        self.invoke(index)
+        (module / "Order.java").write_text("class Order {}")
+        self.invoke(index, "--check", ok=False)
+        subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        self.invoke(index, "--check", ok=False)
+        self.invoke(index)
+        subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        self.invoke(index, "--check")
