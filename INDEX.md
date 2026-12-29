@@ -15,3 +15,8 @@
 | General | [Indexer](general/index.py) | Module lists and staged tree fingerprint |
 | General | [Engineering](general/engineering.md) | SOLID, architecture and test evidence |
 | General | [Security](general/security.md) | OWASP controls and runner permissions |
+| QA | [Gate](gate.py) | Source map, memory and instruction budgets |
+| CI | [Workflow](.github/workflows/general.yml) | One job per reviewable batch |
+| CI | [Ruleset](ruleset.json) | Required PR and status policy for main |
+
+Reviewed tree: 5bb5d792e5058c4fbe8822d47377b4f66a42f9c87b91bd1596149ef6242254ae

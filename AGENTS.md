@@ -1,2 +1,2 @@
-Start with INDEX.md and STATE.md. This repository distributes general/ as a template. Never put repository-specific memory inside the template.
-Before finishing every task, reconcile INDEX.md with git ls-files and git status, update STATE.md in place and run python -m unittest -v. Include both current documents in review. No logs, session histories or dated progress entries. Report any missing checks.
+Read STATE.md first. Consult INDEX.md only for unfamiliar paths. Never put source-project facts into general/ templates.
+Batch related tasks on one branch, test locally and push together in one PR. Keep drafts until ready. Update STATE.md in place with current verification. No logs. Reconcile INDEX.md links with tracked files and git status. Stage intended edits only, run python gate.py --refresh, stage INDEX.md, then python gate.py origin/main and python -m unittest -v. Report blockers. Never weaken checks to pass.

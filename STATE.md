@@ -1,7 +1,11 @@
 # Current state
 
-General supports installation and upgrades for Git repositories using Python 3.9+. The source repository uses INDEX.md and this snapshot. Consumer repositories use .harness/STATE.md and generated .harness/index JSON. Keep current facts only.
+General distributes a current-state template and a module index. The source gate checks exact path coverage, tree freshness, state changes and prompt budgets. Optional consumer CI targets main. Related work shares a PR.
 
-Three local unittest cases cover installation, upgrade preservation, state validation, module discovery and stale snapshots. Semantic accuracy requires review. CI enforcement and token savings remain unverified.
+## Verification
 
-Next priority is a controlled pilot on a representative repository using RESEARCH.md.
+Five local tests cover installation, upgrades, state, stale snapshots, workflow generation and the source gate. Remote enforcement requires an active ruleset. No model-quality gain or Actions savings measured.
+
+## Next
+
+Verify required checks on GitHub and compare paired tasks using RESEARCH.md.

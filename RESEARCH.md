@@ -16,3 +16,11 @@ Start with the current goal, constraints and relevant module. Search for symbols
 ## Validate locally
 
 Replay the same bug, feature and refactor from identical clean commits with and without General. Hold model, tools, budget and acceptance tests fixed. Repeat each three times. Compare median input/output tokens, cost per accepted change, test pass rate and regressions. Include a fresh-session handoff and a renamed file. Reject savings that lower acceptance or introduce security regressions. Keep aggregate findings only. No savings measured yet.
+
+## Cost versus correctness
+
+[HarnessTax](https://arxiv.org/abs/2612.05657) compares eight models and three harnesses on four benchmarks. Repeated tool definitions and accumulated inputs can increase spend without detectable gains. [The Complexity Trap](https://arxiv.org/abs/2508.21433) motivates dropping obsolete observations before adding another model call for summarization. Both are empirical studies with setup-specific results.
+
+Keep raw logs outside the prompt. Reopen exact failing assertions on demand. Require a failing regression case for a bug when reproducible. Verify externally visible outcomes after context resets. Avoid forcing every agent to read the full file map. Byte limits bound startup text but cannot measure reasoning quality.
+
+In the paired pilot, compare bare, minimal and full-context variants with identical hidden acceptance checks. Keep only aggregate pass counts, regressions, median tokens, retries and total spend divided by accepted tasks. Zero successes means undefined cost per success. Treat small samples as exploratory. Retain extra instructions only if they fix a demonstrated failure without losing previous passes or lower cost at equal quality. No production improvement inferred from fixture tests.

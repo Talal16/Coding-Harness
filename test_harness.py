@@ -66,3 +66,43 @@ class HarnessTest(unittest.TestCase):
         self.invoke(index)
         subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
         self.invoke(index, "--check")
+
+    def test_ci_install(self):
+        self.invoke("harness.py", self.repo, "--ci")
+        workflow = self.repo / ".github/workflows/general.yml"
+        content = workflow.read_text()
+        self.assertIn(".harness/index.py --check", content)
+        self.assertIn("HEAD^1:.harness/STATE.md", content)
+        self.assertNotIn("gate.py", content)
+        self.invoke("harness.py", self.repo, "--upgrade", "--ci", ok=False)
+        self.assertEqual(workflow.read_text(), content)
+
+    def test_batch_gate(self):
+        import shutil
+        for path in ["gate.py", "AGENTS.md", "general/AGENTS.md", "STATE.md"]:
+            (self.repo / path).parent.mkdir(exist_ok=True)
+            shutil.copy(path, self.repo / path)
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
+                           cwd=self.repo, check=True)
+        def gate(arg, ok=True):
+            result = subprocess.run([sys.executable, "gate.py", arg], cwd=self.repo, capture_output=True)
+            self.assertEqual(result.returncode == 0, ok, result.stderr)
+        index = self.repo / "INDEX.md"
+        index.write_text("\n".join(f"[file]({p})" for p in ["gate.py", "AGENTS.md", "general/AGENTS.md", "STATE.md", "INDEX.md"]))
+        git("add", ".")
+        gate("--refresh")
+        git("commit", "-qam", "base")
+        state = self.repo / "STATE.md"
+        state.write_text(state.read_text() + "  \n")
+        git("add", ".")
+        gate("--refresh")
+        gate("HEAD", False)
+        state.write_text(state.read_text() + "Review test fixture.")
+        git("add", ".")
+        gate("HEAD", False)
+        gate("--refresh")
+        gate("HEAD")
+        (self.repo / "new").touch()
+        git("add", ".")
+        gate("--refresh", False)
