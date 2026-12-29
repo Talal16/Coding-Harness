@@ -1,0 +1,60 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class HarnessTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        subprocess.run(["git", "init", "-q", self.repo], check=True)
+        self.state = self.repo / ".harness/STATE.md"
+        self.agent = self.repo / "AGENTS.md"
+
+    def invoke(self, *args, ok=True):
+        result = subprocess.run([sys.executable, *args], capture_output=True)
+        self.assertEqual(result.returncode == 0, ok, result.stderr)
+
+    def test_state(self):
+        self.invoke("harness.py", self.repo)
+        check = self.state.parent / "check.py"
+        self.invoke(check, ok=False)
+        data = self.state.read_text()
+        for value in ["Test", "Local", "AGENTS.md", "Pending", "Run tests"]:
+            data = data.replace("TODO", value, 1)
+        self.state.write_text(data)
+        self.invoke(check)
+        for invalid in [data + "a"*4096, data.replace("AGENTS.md", "missing"), data.replace("# Next", "# Goal")]:
+            self.state.write_text(invalid)
+            self.invoke(check, ok=False)
+
+    def test_upgrade(self):
+        self.agent.write_text("local")
+        self.invoke("harness.py", self.repo)
+        self.state.write_text("custom")
+        self.invoke("harness.py", self.repo, ok=False)
+        self.invoke("harness.py", self.repo, "--upgrade")
+        self.assertEqual(self.state.read_text(), "custom")
+        self.assertEqual(self.agent.read_text(), "local")
+
+    def test_index(self):
+        self.invoke("harness.py", self.repo)
+        index = self.repo / ".harness/index.py"
+        module = self.repo / "apps/api"
+        module.mkdir(parents=True)
+        (module / "pom.xml").touch()
+        (module / "Order.java").touch()
+        subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        self.invoke(index)
+        self.invoke(index, "--check")
+        import json
+        folder = self.repo / ".git/harness-index"
+        groups = json.loads((folder / "modules.json").read_text())
+        self.assertEqual(groups["apps/api"]["count"], 2)
+        self.assertIn("apps/api/Order.java", json.loads((folder / groups["apps/api"]["index"]).read_text()))
+        (module / "new").touch()
+        subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        self.invoke(index, "--check", ok=False)
