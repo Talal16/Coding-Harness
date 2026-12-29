@@ -1,6 +1,7 @@
-"""Build a local, disposable index from Git's tracked paths."""
+"""Build a shared, replaceable index from Git's tracked paths."""
 import argparse
 import json
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -19,8 +20,14 @@ def git(*cmd):
 
 if git("rev-parse", "--show-prefix").strip():
     parser.error("Use the repository root")
-out = Path(git("rev-parse", "--absolute-git-dir").decode().rstrip("\n")) / "harness-index"
-paths = sorted(set(git("ls-files", "-z").decode().split("\0")) - {""})
+out = repo / ".harness/index"
+if out.parent.is_symlink():
+    parser.error("Unsafe harness directory")
+spec = ["--", ".", ":(exclude).harness/index/**"]
+if subprocess.run(["git", "-C", repo, "diff", "--quiet", *spec]).returncode:
+    parser.error("Review and stage intended changes before refreshing or checking")
+entries = git("ls-files", "--stage", "-z", *spec)
+paths = sorted({row.split(b"\t", 1)[1].decode() for row in entries.split(b"\0") if row})
 roots = {p.rpartition("/")[0] for p in paths if p.rpartition("/")[2] in markers}
 groups = {}
 for path in paths:
@@ -38,10 +45,16 @@ for i, module in enumerate(sorted(groups)):
     summary[module] = {"count": len(groups[module]), "index": name}
     files[name] = groups[module]
 files["modules.json"] = summary
+files["snapshot.json"] = {"reviewed_tree": hashlib.sha256(entries).hexdigest()}
 if out.is_symlink():
     parser.error("Unsafe index directory")
 if not args.check:
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+for old in out.glob("module-*.json"):
+    if old.stem[7:].isdigit() and old.name not in files:
+        if args.check:
+            raise SystemExit("Obsolete module index")
+        old.unlink()
 for name, value in files.items():
     target = out / name
     data = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
