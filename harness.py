@@ -20,6 +20,7 @@ if args.upgrade:
         parser.error("Missing General installation")
 elif dest.exists():
     parser.error("Existing .harness directory. Inspect before upgrading.")
+managed.append("index.py")
 payload = {f: (source / f).read_bytes() for f in managed + ["STATE.md", "AGENTS.md"]}
 dest.mkdir(exist_ok=True)
 for name in managed:
