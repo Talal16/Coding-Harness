@@ -4,7 +4,7 @@ General distributes a current-state template and a module index. The source gate
 
 ## Verification
 
-Five local tests cover installation, upgrades, state, stale snapshots, workflow generation and the source gate. Remote enforcement requires an active ruleset. No model-quality gain or Actions savings measured.
+Six local tests cover installation, upgrades, state, stale snapshots, workflow generation, removed modules and the source gate. Remote enforcement requires an active ruleset. No model-quality gain or Actions savings measured.
 
 ## Next
 
