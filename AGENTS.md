@@ -1,0 +1,2 @@
+Start with INDEX.md and STATE.md. This repository distributes general/ as a template. Never put repository-specific memory inside the template.
+Before finishing every task, reconcile INDEX.md with git ls-files and git status, update STATE.md in place and run python -m unittest -v. Include both current documents in review. No logs, session histories or dated progress entries. Report any missing checks.
